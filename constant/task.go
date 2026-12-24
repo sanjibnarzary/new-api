@@ -8,11 +8,21 @@ const (
 )
 
 const (
+<<<<<<< Updated upstream
 	TaskActionImageToVideo     = "image_to_video"
 	TaskActionTextToVideo      = "text_to_video"
 	TaskActionFirstTailToVideo = "first_tail_to_video"
 	TaskActionReferenceToVideo = "reference_to_video"
 	TaskActionRemix            = "remix"
+=======
+	SunoActionMusic  = "MUSIC"
+	SunoActionLyrics = "LYRICS"
+
+	TaskActionGenerate          = "generate"
+	TaskActionTextGenerate      = "textGenerate"
+	TaskActionFirstTailGenerate = "firstTailGenerate"
+	TaskActionReferenceGenerate = "referenceGenerate"
+>>>>>>> Stashed changes
 )
 
 var legacyTaskActionAliases = map[string]string{

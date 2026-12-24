@@ -2,6 +2,7 @@ package common
 
 import "net"
 
+<<<<<<< Updated upstream
 func IsIP(s string) bool {
 	ip := net.ParseIP(s)
 	return ip != nil
@@ -11,6 +12,8 @@ func ParseIP(s string) net.IP {
 	return net.ParseIP(s)
 }
 
+=======
+>>>>>>> Stashed changes
 func IsPrivateIP(ip net.IP) bool {
 	if ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() {
 		return true
@@ -29,6 +32,7 @@ func IsPrivateIP(ip net.IP) bool {
 	}
 	return false
 }
+<<<<<<< Updated upstream
 
 func IsIpInCIDRList(ip net.IP, cidrList []string) bool {
 	for _, cidr := range cidrList {
@@ -49,3 +53,5 @@ func IsIpInCIDRList(ip net.IP, cidrList []string) bool {
 	}
 	return false
 }
+=======
+>>>>>>> Stashed changes

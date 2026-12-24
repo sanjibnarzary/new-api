@@ -4,7 +4,10 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+<<<<<<< Updated upstream
 	"slices"
+=======
+>>>>>>> Stashed changes
 	"strconv"
 	"strings"
 )
@@ -30,6 +33,7 @@ var DefaultSSRFProtection = &SSRFProtection{
 	AllowedPorts:     []int{},
 }
 
+<<<<<<< Updated upstream
 // NewSSRFProtectionFromFetchSetting builds an SSRFProtection from persisted fetch_setting values.
 func NewSSRFProtectionFromFetchSetting(allowPrivateIp bool, domainFilterMode bool, ipFilterMode bool, domainList, ipList, allowedPorts []string, applyIPFilterForDomain bool) (*SSRFProtection, error) {
 	allowedPortInts, err := parsePortRanges(allowedPorts)
@@ -123,14 +127,54 @@ func isPrivateIP(ip net.IP) bool {
 
 	// IPv6 检查
 	for _, privateNet := range privateIPv6Nets {
+=======
+// isPrivateIP 检查IP是否为私有地址
+func isPrivateIP(ip net.IP) bool {
+	if ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() {
+		return true
+	}
+
+	// 检查私有网段
+	private := []net.IPNet{
+		{IP: net.IPv4(10, 0, 0, 0), Mask: net.CIDRMask(8, 32)},     // 10.0.0.0/8
+		{IP: net.IPv4(172, 16, 0, 0), Mask: net.CIDRMask(12, 32)},  // 172.16.0.0/12
+		{IP: net.IPv4(192, 168, 0, 0), Mask: net.CIDRMask(16, 32)}, // 192.168.0.0/16
+		{IP: net.IPv4(127, 0, 0, 0), Mask: net.CIDRMask(8, 32)},    // 127.0.0.0/8
+		{IP: net.IPv4(169, 254, 0, 0), Mask: net.CIDRMask(16, 32)}, // 169.254.0.0/16 (链路本地)
+		{IP: net.IPv4(224, 0, 0, 0), Mask: net.CIDRMask(4, 32)},    // 224.0.0.0/4 (组播)
+		{IP: net.IPv4(240, 0, 0, 0), Mask: net.CIDRMask(4, 32)},    // 240.0.0.0/4 (保留)
+	}
+
+	for _, privateNet := range private {
+>>>>>>> Stashed changes
 		if privateNet.Contains(ip) {
 			return true
 		}
 	}
+<<<<<<< Updated upstream
 	// 兜底: Go 标准库识别的其他私有地址
 	if ip.IsPrivate() {
 		return true
 	}
+=======
+
+	// 检查IPv6私有地址
+	if ip.To4() == nil {
+		// IPv6 loopback
+		if ip.Equal(net.IPv6loopback) {
+			return true
+		}
+		// IPv6 link-local
+		if strings.HasPrefix(ip.String(), "fe80:") {
+			return true
+		}
+		// IPv6 unique local
+		if strings.HasPrefix(ip.String(), "fc") || strings.HasPrefix(ip.String(), "fd") {
+			return true
+		}
+	}
+
+>>>>>>> Stashed changes
 	return false
 }
 
@@ -198,7 +242,16 @@ func (p *SSRFProtection) isAllowedPort(port int) bool {
 		return true // 如果没有配置端口限制，则允许所有端口
 	}
 
+<<<<<<< Updated upstream
 	return slices.Contains(p.AllowedPorts, port)
+=======
+	for _, allowedPort := range p.AllowedPorts {
+		if port == allowedPort {
+			return true
+		}
+	}
+	return false
+>>>>>>> Stashed changes
 }
 
 // isDomainWhitelisted 检查域名是否在白名单中
@@ -218,8 +271,13 @@ func isDomainListed(domain string, list []string) bool {
 			return true
 		}
 		// 通配符匹配 (*.example.com)
+<<<<<<< Updated upstream
 		if after, ok := strings.CutPrefix(item, "*."); ok {
 			suffix := after
+=======
+		if strings.HasPrefix(item, "*.") {
+			suffix := strings.TrimPrefix(item, "*.")
+>>>>>>> Stashed changes
 			if strings.HasSuffix(domain, "."+suffix) || domain == suffix {
 				return true
 			}
@@ -244,7 +302,27 @@ func isIPListed(ip net.IP, list []string) bool {
 		return false
 	}
 
+<<<<<<< Updated upstream
 	return IsIpInCIDRList(ip, list)
+=======
+	for _, whitelistCIDR := range list {
+		_, network, err := net.ParseCIDR(whitelistCIDR)
+		if err != nil {
+			// 尝试作为单个IP处理
+			if whitelistIP := net.ParseIP(whitelistCIDR); whitelistIP != nil {
+				if ip.Equal(whitelistIP) {
+					return true
+				}
+			}
+			continue
+		}
+
+		if network.Contains(ip) {
+			return true
+		}
+	}
+	return false
+>>>>>>> Stashed changes
 }
 
 // IsIPAccessAllowed 检查IP是否允许访问
@@ -262,6 +340,7 @@ func (p *SSRFProtection) IsIPAccessAllowed(ip net.IP) bool {
 	return !listed
 }
 
+<<<<<<< Updated upstream
 func (p *SSRFProtection) ipAccessError(host string, ip net.IP) error {
 	if host != "" {
 		if isPrivateIP(ip) && !p.AllowPrivateIp {
@@ -319,6 +398,8 @@ func (p *SSRFProtection) ValidateResolvedIP(host string, ip net.IP) error {
 	return nil
 }
 
+=======
+>>>>>>> Stashed changes
 // ValidateURL 验证URL是否安全
 func (p *SSRFProtection) ValidateURL(urlStr string) error {
 	// 解析URL
@@ -350,12 +431,43 @@ func (p *SSRFProtection) ValidateURL(urlStr string) error {
 		return fmt.Errorf("invalid port: %s", portStr)
 	}
 
+<<<<<<< Updated upstream
 	if err := p.ValidateNetworkTarget(host, port); err != nil {
 		return err
 	}
 
 	// 如果 host 是 IP，或未启用对域名应用 IP 过滤，则到此通过。
 	if net.ParseIP(host) != nil || !p.ApplyIPFilterForDomain {
+=======
+	if !p.isAllowedPort(port) {
+		return fmt.Errorf("port %d is not allowed", port)
+	}
+
+	// 如果 host 是 IP，则跳过域名检查
+	if ip := net.ParseIP(host); ip != nil {
+		if !p.IsIPAccessAllowed(ip) {
+			if isPrivateIP(ip) {
+				return fmt.Errorf("private IP address not allowed: %s", ip.String())
+			}
+			if p.IpFilterMode {
+				return fmt.Errorf("ip not in whitelist: %s", ip.String())
+			}
+			return fmt.Errorf("ip in blacklist: %s", ip.String())
+		}
+		return nil
+	}
+
+	// 先进行域名过滤
+	if !p.isDomainAllowed(host) {
+		if p.DomainFilterMode {
+			return fmt.Errorf("domain not in whitelist: %s", host)
+		}
+		return fmt.Errorf("domain in blacklist: %s", host)
+	}
+
+	// 若未启用对域名应用IP过滤，则到此通过
+	if !p.ApplyIPFilterForDomain {
+>>>>>>> Stashed changes
 		return nil
 	}
 
@@ -365,8 +477,19 @@ func (p *SSRFProtection) ValidateURL(urlStr string) error {
 		return fmt.Errorf("DNS resolution failed for %s: %v", host, err)
 	}
 	for _, ip := range ips {
+<<<<<<< Updated upstream
 		if err := p.ValidateResolvedIP(host, ip); err != nil {
 			return err
+=======
+		if !p.IsIPAccessAllowed(ip) {
+			if isPrivateIP(ip) && !p.AllowPrivateIp {
+				return fmt.Errorf("private IP address not allowed: %s resolves to %s", host, ip.String())
+			}
+			if p.IpFilterMode {
+				return fmt.Errorf("ip not in whitelist: %s resolves to %s", host, ip.String())
+			}
+			return fmt.Errorf("ip in blacklist: %s resolves to %s", host, ip.String())
+>>>>>>> Stashed changes
 		}
 	}
 	return nil
@@ -379,9 +502,26 @@ func ValidateURLWithFetchSetting(urlStr string, enableSSRFProtection, allowPriva
 		return nil
 	}
 
+<<<<<<< Updated upstream
 	protection, err := NewSSRFProtectionFromFetchSetting(allowPrivateIp, domainFilterMode, ipFilterMode, domainList, ipList, allowedPorts, applyIPFilterForDomain)
 	if err != nil {
 		return err
+=======
+	// 解析端口范围配置
+	allowedPortInts, err := parsePortRanges(allowedPorts)
+	if err != nil {
+		return fmt.Errorf("request reject - invalid port configuration: %v", err)
+	}
+
+	protection := &SSRFProtection{
+		AllowPrivateIp:         allowPrivateIp,
+		DomainFilterMode:       domainFilterMode,
+		DomainList:             domainList,
+		IpFilterMode:           ipFilterMode,
+		IpList:                 ipList,
+		AllowedPorts:           allowedPortInts,
+		ApplyIPFilterForDomain: applyIPFilterForDomain,
+>>>>>>> Stashed changes
 	}
 	return protection.ValidateURL(urlStr)
 }

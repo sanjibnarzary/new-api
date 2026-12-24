@@ -286,6 +286,7 @@ func (a *Adaptor) DoRequest(c *gin.Context, info *relaycommon.RelayInfo, request
 }
 
 func (a *Adaptor) DoResponse(c *gin.Context, resp *http.Response, info *relaycommon.RelayInfo) (usage any, err *types.NewAPIError) {
+<<<<<<< Updated upstream
 	if info.RelayMode == constant.RelayModeResponses {
 		if info.IsStream {
 			return GeminiResponsesStreamHandler(c, info, resp)
@@ -295,6 +296,11 @@ func (a *Adaptor) DoResponse(c *gin.Context, resp *http.Response, info *relaycom
 
 	if isEmbeddingRequest(info) {
 		if info.RelayMode == constant.RelayModeGemini {
+=======
+	if info.RelayMode == constant.RelayModeGemini {
+		if strings.Contains(info.RequestURLPath, ":embedContent") ||
+			strings.Contains(info.RequestURLPath, ":batchEmbedContents") {
+>>>>>>> Stashed changes
 			return NativeGeminiEmbeddingHandler(c, resp, info)
 		}
 		return GeminiEmbeddingHandler(c, info, resp)

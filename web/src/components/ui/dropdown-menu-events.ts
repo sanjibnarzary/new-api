@@ -37,7 +37,14 @@ export function handleDropdownMenuItemSelect(
     onSelect?.(event)
   }
 
+<<<<<<< Updated upstream:web/src/components/ui/dropdown-menu-events.ts
   if (event.defaultPrevented) {
     event.preventBaseUIHandler?.()
   }
 }
+=======
+export const TASK_ACTION_GENERATE = 'generate';
+export const TASK_ACTION_TEXT_GENERATE = 'textGenerate';
+export const TASK_ACTION_FIRST_TAIL_GENERATE = 'firstTailGenerate';
+export const TASK_ACTION_REFERENCE_GENERATE = 'referenceGenerate';
+>>>>>>> Stashed changes:web/src/constants/common.constant.js

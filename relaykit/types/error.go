@@ -157,6 +157,7 @@ func (e *NewAPIError) MaskSensitiveError(upstreamURLs ...string) string {
 	if e.Err == nil {
 		return string(e.errorCode)
 	}
+<<<<<<< Updated upstream:relaykit/types/error.go
 	return e.publicMessage(e.Err.Error(), upstreamURLs)
 }
 
@@ -214,6 +215,13 @@ func (e *NewAPIError) MaskSensitiveErrorWithStatusCode(upstreamURLs ...string) s
 		return fmt.Sprintf("status_code=%d", e.StatusCode)
 	}
 	return fmt.Sprintf("status_code=%d, %s", e.StatusCode, msg)
+=======
+	errStr := e.Err.Error()
+	if e.errorCode == ErrorCodeCountTokenFailed {
+		return errStr
+	}
+	return common.MaskSensitiveInfo(errStr)
+>>>>>>> Stashed changes:types/error.go
 }
 
 func (e *NewAPIError) SetMessage(message string) {
@@ -246,6 +254,7 @@ func (e *NewAPIError) ToOpenAIError(upstreamURLs ...string) OpenAIError {
 			Code:    e.errorCode,
 		}
 	}
+<<<<<<< Updated upstream:relaykit/types/error.go
 	result.Message = e.publicMessage(result.Message, upstreamURLs)
 	if result.Message == kitutil.NetworkErrorMessage {
 		result.Metadata = nil
@@ -262,6 +271,10 @@ func (e *NewAPIError) ToOpenAIError(upstreamURLs ...string) OpenAIError {
 	}
 	if result.Message == "" {
 		result.Message = string(e.errorType)
+=======
+	if e.errorCode != ErrorCodeCountTokenFailed {
+		result.Message = common.MaskSensitiveInfo(result.Message)
+>>>>>>> Stashed changes:types/error.go
 	}
 	return result
 }
@@ -290,12 +303,17 @@ func (e *NewAPIError) ToClaudeError(upstreamURLs ...string) ClaudeError {
 			Type:    string(e.errorType),
 		}
 	}
+<<<<<<< Updated upstream:relaykit/types/error.go
 	result.Message = e.publicMessage(result.Message, upstreamURLs)
 	if kitutil.PublicErrorText(result.Type) != result.Type {
 		result.Type = string(ErrorTypeUpstreamError)
 	}
 	if result.Message == "" {
 		result.Message = string(e.errorType)
+=======
+	if e.errorCode != ErrorCodeCountTokenFailed {
+		result.Message = common.MaskSensitiveInfo(result.Message)
+>>>>>>> Stashed changes:types/error.go
 	}
 	return result
 }

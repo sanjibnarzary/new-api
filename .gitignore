@@ -20,6 +20,7 @@ new-api
 .DS_Store
 tiktoken_cache
 .eslintcache
+<<<<<<< Updated upstream
 .gocache
 .gomodcache/
 .cache
@@ -44,3 +45,6 @@ relaykit/relayconvert/chat_responses_live_local_test.go
 service/openaicompat/chat_responses_live_local_test.go
 go.work
 go.work.sum
+=======
+some.txt
+>>>>>>> Stashed changes

@@ -785,6 +785,7 @@ func validateChannel(channel *model.Channel, isAdd bool) error {
 	return nil
 }
 
+<<<<<<< Updated upstream
 func RefreshCodexChannelCredential(c *gin.Context) {
 	channelId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -815,6 +816,13 @@ func RefreshCodexChannelCredential(c *gin.Context) {
 			"channel_name": ch.Name,
 		},
 	})
+=======
+type AddChannelRequest struct {
+	Mode                      string                `json:"mode"`
+	MultiKeyMode              constant.MultiKeyMode `json:"multi_key_mode"`
+	BatchAddSetKeyPrefix2Name bool                  `json:"batch_add_set_key_prefix_2_name"`
+	Channel                   *model.Channel        `json:"channel"`
+>>>>>>> Stashed changes
 }
 
 type AddChannelRequest struct {
