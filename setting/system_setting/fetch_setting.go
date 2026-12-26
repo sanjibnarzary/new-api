@@ -1,6 +1,10 @@
 package system_setting
 
+<<<<<<< Updated upstream
 import "github.com/QuantumNous/new-api/setting/config"
+=======
+import "one-api/setting/config"
+>>>>>>> Stashed changes
 
 type FetchSetting struct {
 	EnableSSRFProtection   bool     `json:"enable_ssrf_protection"` // 是否启用SSRF防护
@@ -21,7 +25,11 @@ var defaultFetchSetting = FetchSetting{
 	DomainList:             []string{},
 	IpList:                 []string{},
 	AllowedPorts:           []string{"80", "443", "8080", "8443"},
+<<<<<<< Updated upstream
 	ApplyIPFilterForDomain: true,
+=======
+	ApplyIPFilterForDomain: false,
+>>>>>>> Stashed changes
 }
 
 func init() {

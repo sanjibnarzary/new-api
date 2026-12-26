@@ -7,7 +7,13 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net/http"
+<<<<<<< Updated upstream
 	"strings"
+=======
+	"one-api/common"
+	"one-api/dto"
+	"one-api/setting/system_setting"
+>>>>>>> Stashed changes
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
@@ -89,7 +95,12 @@ func SendWebhookNotify(webhookURL string, secret string, data dto.Notify) error 
 		}
 	} else {
 		// SSRF防护：验证Webhook URL（非Worker模式）
+<<<<<<< Updated upstream
 		if err := ValidateSSRFProtectedFetchURL(webhookURL); err != nil {
+=======
+		fetchSetting := system_setting.GetFetchSetting()
+		if err := common.ValidateURLWithFetchSetting(webhookURL, fetchSetting.EnableSSRFProtection, fetchSetting.AllowPrivateIp, fetchSetting.DomainFilterMode, fetchSetting.IpFilterMode, fetchSetting.DomainList, fetchSetting.IpList, fetchSetting.AllowedPorts, fetchSetting.ApplyIPFilterForDomain); err != nil {
+>>>>>>> Stashed changes
 			return fmt.Errorf("request reject: %v", err)
 		}
 
